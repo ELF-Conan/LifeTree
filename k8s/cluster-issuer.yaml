@@ -1,0 +1,15 @@
+# Let's Encrypt 证书签发者。需要先安装 cert-manager。整个集群共用这一个。
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-account-key # ACME 账户私钥，cert-manager 自动生成并保存
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: traefik # k3s 自带的 Ingress 控制器
+            serviceType: ClusterIP # 验证域名用的临时服务也不占用节点端口

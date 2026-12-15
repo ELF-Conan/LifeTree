@@ -1,0 +1,20 @@
+{
+  "name": "LifeTree OS · 个人成长管理",
+  "short_name": "LifeTree",
+  "description": "年 → 月 → 周目标导图、每日行动清单、21 天习惯、成长仪表盘与定期复盘。本地优先，无账号。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101822",
+  "theme_color": "#101822",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon192.png", "sizes": "192x192", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "今日日程", "url": "./index.html#planner", "icons": [{ "src": "icon192.png", "sizes": "192x192" }] },
+    { "name": "目标导图", "url": "./index.html#map", "icons": [{ "src": "icon192.png", "sizes": "192x192" }] },
+    { "name": "习惯打卡", "url": "./index.html#habits", "icons": [{ "src": "icon192.png", "sizes": "192x192" }] }
+  ]
+}

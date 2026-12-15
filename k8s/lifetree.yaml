@@ -1,0 +1,131 @@
+# LifeTree OS 同步版 · 应用本体（单节点 k3s）
+# 步骤见 README「用 Kubernetes 部署」。应用方式：kubectl apply -f k8s/lifetree.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lifetree
+---
+# 非机密配置，挂载成容器里的 /app/server/config.json。密钥不写在这里，见 Deployment 里的 envFrom。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lifetree-config
+  namespace: lifetree
+data:
+  # trustProxy：只信任本机和 k3s 默认的 pod 网段发来的 X-Forwarded-* 头（Traefik 就在这个网段里）。
+  #             安装 k3s 时如果改过 --cluster-cidr，这里要跟着改。
+  # ai.provider：openai 或 anthropic；ai.model 留空用默认模型。
+  config.json: |
+    {
+      "trustProxy": "loopback, 10.42.0.0/16",
+      "ai": { "provider": "openai", "model": "", "about": "" }
+    }
+---
+# 账户和全部数据都在这个卷里。k3s 的 local-path 把它放在节点磁盘上。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lifetree-data
+  namespace: lifetree
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lifetree
+  namespace: lifetree
+  labels:
+    app: lifetree
+spec:
+  replicas: 1 # 必须是 1：服务端是单进程设计，两个实例写同一份数据会互相覆盖
+  strategy:
+    type: Recreate # 更新时先停旧的再起新的，任何时刻只有一个实例
+  selector:
+    matchLabels:
+      app: lifetree
+  template:
+    metadata:
+      labels:
+        app: lifetree
+    spec:
+      automountServiceAccountToken: false # 应用不访问 Kubernetes API
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000 # 镜像里的 node 用户
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: lifetree
+          image: lifetree:2.0.0
+          imagePullPolicy: Never # 镜像是手动导入节点的，不去任何仓库拉取
+          env:
+            - name: HOST
+              value: "0.0.0.0" # 容器内要监听所有地址，Service 才连得上。对外只经过下面的 ClusterIP Service 和 Ingress
+          envFrom:
+            - secretRef:
+                name: lifetree-ai # 可选。里面是 OPENAI_API_KEY 或 ANTHROPIC_API_KEY，用 kubectl create secret 创建
+                optional: true
+          ports:
+            - name: http
+              containerPort: 8787
+          volumeMounts:
+            - name: data
+              mountPath: /app/server/data
+            - name: config
+              mountPath: /app/server/config.json
+              subPath: config.json
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /manifest.json
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /manifest.json
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 3
+          resources: # 在 macOS 上用 Node 24 实测：空闲约 100 MB；同步接近 16 MB 上限的数据时峰值约 220 MB
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true # 程序只往 data 卷里写
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: lifetree-data
+        - name: config
+          configMap:
+            name: lifetree-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lifetree
+  namespace: lifetree
+spec:
+  type: ClusterIP # 只在集群内可达。不要改成 NodePort 或 LoadBalancer，那会绕过 HTTPS 入口
+  selector:
+    app: lifetree
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

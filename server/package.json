@@ -1,0 +1,19 @@
+{
+  "name": "lifetree-sync-server",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LifeTree OS 同步版服务端：登录、数据同步、AI 代理、静态文件",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "cookie-session": "^2.1.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "host": "127.0.0.1",
+  "port": 8787,
+  "allowInsecureHttp": false,
+  "ai": {
+    "provider": "openai",
+    "model": "",
+    "apiKey": "",
+    "baseUrl": "",
+    "about": "",
+    "maxTokens": 1500
+  }
+}

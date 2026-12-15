@@ -1,0 +1,13 @@
+# 可选：让 Traefik 和应用看到访客的真实 IP，登录限流才能按访客分别计数。
+# 默认设置下，进入集群的连接可能被改写成集群内部地址，所有访客看起来是同一个来源。
+# 这是对 k3s 自带 Traefik 的定制，名字和命名空间必须是 traefik / kube-system。
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    service:
+      spec:
+        externalTrafficPolicy: Local

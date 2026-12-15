@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101822">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LifeTree">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="app.css">
+<title>LifeTree OS</title>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><div class="ey">PERSONAL GROWTH SYSTEM</div><h1>✳ LifeTree OS</h1><small>规划 · 行动 · 成长</small></div>
+    <div id="account"></div>
+    <div id="stage"></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot" id="foot"></div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast hidden"></div>
+<div id="cheer" class="cheer hidden" data-act="cheerclose"></div>
+<div id="report" class="report"></div>
+<div id="login" class="login hidden"></div>
+<noscript>LifeTree OS 需要启用 JavaScript。</noscript>
+<script src="app.js" defer></script>
+</body>
+</html>
